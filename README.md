@@ -56,7 +56,7 @@ The normal view shows your real chats. Anyone who can see your screen can read t
 - It shows the last 30 days (change with `--days`), up to 400 sessions and 2,500 subagents. The page says when older ones are left out.
 - It can't tell when Claude Code is waiting on a permission prompt, because that isn't in the chat files.
 - It shows what happened, not costs, tokens or full transcripts.
-- Tested on a Mac with Node 20.12 and Claude Code 2.1.285. Linux and Windows are untested. Claude Code's chat files aren't a documented format, so an update could break this.
+- Tested only on a Mac, in Chrome, with Node 20.12 and Claude Code 2.1.285. Safari, Firefox, Linux and Windows are untested. Claude Code's chat files aren't a documented format, so an update could break this.
 
 ## Options
 
