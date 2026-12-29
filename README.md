@@ -2,7 +2,7 @@
 
 See which Claude Code session started which agent, and what each one was told. Your projects, sessions and subagents, live on one globe.
 
-https://github.com/user-attachments/assets/eb151672-368a-4f79-b093-d6ca51493fba
+https://github.com/user-attachments/assets/083304dc-0605-4dd8-bd7f-b726ef97658f
 
 *The video, 20 seconds, no sound. First, the built-in demo (`--demo`): an unofficial reconstruction from [METR's public report](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/). The incidents and numbers are real, the layout and connections are illustrated. Then the viewer itself with example chats, slowed and simplified for the clip. Yours shows your own projects. Not affiliated with METR or Anthropic.*
 
