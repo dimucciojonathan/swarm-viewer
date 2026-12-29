@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import http from 'node:http'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { make, maker, SECRETS } from './make-chats.mjs'
 import { makeMask } from '../lib/mask.mjs'
@@ -14,7 +14,7 @@ const APP = fileURLToPath(new URL('../swarm-viewer.mjs', import.meta.url))
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'swarm-viewer-test-'))
 let port = 48500 + Math.floor(Math.random() * 900)
 const running = []
-test.after(() => { running.forEach((c) => c.kill()); fs.rmSync(tmp, { recursive: true, force: true }) })
+test.after(() => { running.forEach((c) => c.kill()); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }) })
 
 async function serve(dir, ...more) {
   const p = ++port, c = spawn(process.execPath, [APP, '--no-open', '--port', String(p), '--dir', dir, ...more], { env: { ...process.env, CLAUDE_CONFIG_DIR: '' } })
@@ -45,7 +45,7 @@ test('says who started what, and finds the instruction files', async () => {
   const dir = folder('empty'), home = path.join(tmp, 'work'), cwd = path.join(home, 'app')
   fs.mkdirSync(path.join(cwd, '.claude/agents'), { recursive: true })
   fs.writeFileSync(path.join(cwd, 'CLAUDE.md'), '# App rules'); fs.writeFileSync(path.join(dir, 'CLAUDE.md'), '# My rules'); fs.writeFileSync(path.join(cwd, '.claude/agents/rev.md'), '---\nname: reviewer\n---\nReview it')
-  fs.writeFileSync(path.join(tmp, 'secret.txt'), 'nope'); fs.symlinkSync(path.join(tmp, 'secret.txt'), path.join(cwd, 'CLAUDE.local.md'))
+  fs.writeFileSync(path.join(tmp, 'secret.txt'), 'nope'); try { fs.symlinkSync(path.join(tmp, 'secret.txt'), path.join(cwd, 'CLAUDE.local.md')) } catch (e) { if (process.platform !== 'win32') throw e } // Windows may not allow links
   const s1 = maker(dir)({ folder: cwd, title: 'T', ago: 60_000, turns: [['Build it', 'ok']], subs: [{ name: 'Outer', type: 'reviewer', brief: 'outer brief', said: 'fine' }] })
   // a subagent started by a subagent
   const subs = path.join(s1.file.replace('.jsonl', ''), 'subagents'), outer = fs.readdirSync(subs).find((f) => f.endsWith('.jsonl')), inner = 'toolu_inner'
@@ -138,6 +138,10 @@ test('new activity arrives live, and a question is marked until it is answered',
   got = ''
   add('user', [{ type: 'tool_result', tool_use_id: 'q1', content: 'Red' }])
   await until('"waiting":[]')
+})
+test('Windows paths are understood', { skip: process.platform === 'win32' }, () => { // the real code, with Node's Windows path rules swapped in
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL('./windows.mjs', import.meta.url))], { encoding: 'utf8', env: { ...process.env, HOME: 'C:\\Users\\Zed' } })
+  assert.equal(r.status, 0, r.stderr)
 })
 test('the demo opens no chats', async () => {
   const s = await serve(folder('secrets'), '--demo')

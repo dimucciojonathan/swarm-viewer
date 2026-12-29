@@ -12,7 +12,7 @@ export const SECRETS = {
   anthropic: 'sk-' + 'ant-api03-' + 'Zz9'.repeat(12), github: 'ghp' + '_' + 'a1B2c3D4e5F6g7H8i9J0k1L2', aws: 'AKIA' + 'QWERTYUIOPASDFGH', password: 'hunter2-' + 'correcthorse', envToken: 'tok' + 'en_value_zzz_plain', card: '4242 4242' + ' 4242 4242', url: 'dbpass' + 'word77',
 }
 
-export function maker(claude, home = '/home/' + SECRETS.user) {
+export function maker(claude, home = path.resolve('/home/' + SECRETS.user)) {
   const now = Date.now()
   /** One session. turns: [prompt, reply] pairs. subs: [{ name, type, brief, said, done, ago }] */
   return function session({ folder, title, ago, turns, subs = [], old = false, entry = 'cli', open = false, branch = 'main', steps = 1 }) {

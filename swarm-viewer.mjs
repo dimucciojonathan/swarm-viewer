@@ -110,9 +110,11 @@ const server = http.createServer((req, res) => {
 function open() {
   if (args['no-open']) return
   const [cmd, list] = process.platform === 'darwin' ? ['open', [URL_]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', URL_]] : ['xdg-open', [URL_]]
-  spawn(cmd, list, { stdio: 'ignore', detached: true }).on('error', () => {}).unref()
+  const failed = () => console.log(`The browser didn't open by itself. Open ${URL_}`)
+  spawn(cmd, list, { stdio: 'ignore', detached: true, windowsHide: true }).on('error', failed).on('exit', (code) => { if (code) failed() }).unref()
 }
 server.on('error', async (e) => {
+  if (e.code === 'EACCES') stop(`This computer doesn't allow port ${PORT}. Try --port ${PORT + 1000 > 65535 ? 4816 : PORT + 1000}`) // Windows reserves some ranges
   if (e.code !== 'EADDRINUSE') stop(e.message)
   let other = null
   try { other = await (await fetch(URL_ + '/api/about', { signal: AbortSignal.timeout(2000) })).json() } catch {}

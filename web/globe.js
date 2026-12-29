@@ -313,6 +313,7 @@ async function start() {
     const edge = W > 760 && side() ? W - 478 : W, now = performance.now()
     const near = new Set(picked ? Panel.chain(picked) : [])
     const first = [hover, picked, ...nodes.filter((n) => n.named > now)].filter(Boolean)
+    if (few) for (const n of projects) if (n.front) used.push([n.sx - n.pr - 3, n.sy - n.pr - 3, n.sx + n.pr + 3, n.sy + n.pr + 3]) // a long title must not cover a project's dot
     for (const n of new Set([...first, ...byRank])) {
       const want = SHARE ? n.kind === 'you' || n.kind === 'project' : n === hover || near.has(n) || n.kind === 'you' || n.kind === 'lead' || n.kind === 'project' || n.named > now ||
         (n.kind === 'session' && (few || dist < 250)) || (n.kind === 'helper' && (total2 < 14 || (dist < 185 && n.z < 95)))

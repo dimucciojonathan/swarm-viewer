@@ -19,7 +19,7 @@ It opens in your browser. There's nothing to set up, and nothing else gets insta
 **As a Claude Code skill**, so you can just say "show my agents as a globe":
 
 ```
-git clone https://github.com/dimucciojonathan/swarm-viewer ~/.claude/skills/swarm-viewer
+git clone https://github.com/dimucciojonathan/swarm-viewer $HOME/.claude/skills/swarm-viewer
 ```
 
 To try it without opening any of your chats, add `--demo` to the first command ([picture](media/demo.jpg)).
