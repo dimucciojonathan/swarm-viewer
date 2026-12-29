@@ -2,9 +2,9 @@
 
 Your Claude Code projects, sessions and subagents on one live globe. Click any of them to see the instructions it follows and who started it.
 
-![Three globes of glowing dots, one per group of AI agents](media/demo.jpg)
+![Three globes of glowing dots, one per group of AI agents, with a note that it is an unofficial reconstruction](media/demo.jpg)
 
-*The built-in demo, `--demo`: real incidents and numbers from a [public METR report](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/). Layout and connections are illustrated. Not affiliated with METR or Anthropic. Your own globe shows your own projects.*
+*This is the built-in demo (`--demo`), not a real user's globe. It's an unofficial reconstruction from [METR's public report](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/): the incidents and numbers are real, the layout and connections are illustrated. Not affiliated with METR or Anthropic. Your own globe shows your own projects.*
 
 ## Run it
 
