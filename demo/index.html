@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Unofficial: what METR found inside AI agent swarms</title>
+<meta name="description" content="An unofficial, interactive look at 32 incidents from METR’s report on Anthropic’s AI agents.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="globe" aria-label="Three globes of AI agents: METR’s own, Anthropic’s, and tests. Every incident is also in the incidents list."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header id="top">
+  <nav id="path" aria-label="Where you are"></nav>
+  <p id="caption"></p>
+  <p id="key" hidden></p>
+  <div id="bar"><button id="start">Start with “Don’t tell Bob”</button><button id="browse" aria-expanded="false" aria-controls="drawer">All incidents</button></div>
+</header>
+<section id="drawer" aria-label="All incidents" hidden>
+  <div id="places" role="group" aria-label="Where it happened"></div>
+  <div id="themes"></div>
+</section>
+<aside id="panel" aria-label="Details" hidden tabindex="-1">
+  <button id="close" aria-label="Close">✕</button>
+  <div id="body"></div>
+</aside>
+<footer id="truth">
+  <p>Real incidents and numbers from METR’s report. Layout and connections are illustrated. Not affiliated with METR or Anthropic. <button id="more" aria-expanded="false" aria-controls="details">Details</button></p>
+  <div id="details" hidden>
+    <p><b>From the report:</b> every incident, number, role and quote. Quotes are word for word. The summaries are ours. <a href="https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/" target="_blank" rel="noopener noreferrer">Read METR’s report</a></p>
+    <p><b>Illustrated:</b> where anything sits, group sizes, who is connected to whom, the paths messages take, and which dots light up. The globes’ sizes aren’t to scale.</p>
+    <p><b>Names:</b> METR calls an agent team an “ensemble.” Its researchers appear here as Researcher A to D. “Alice,” “Bob” and “Charlie” are METR’s own cover names.</p>
+    <p>Drawn with three.js, © its authors, <a href="three/LICENSE.txt" target="_blank">MIT licence</a>.</p>
+  </div>
+</footer>
+<noscript><p id="oops">This page needs JavaScript.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

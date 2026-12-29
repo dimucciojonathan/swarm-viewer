@@ -1,0 +1,11 @@
+{
+  "name": "swarm-viewer",
+  "version": "0.1.0",
+  "description": "Your Claude Code projects, sessions and subagents on one live globe.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "swarm-viewer": "swarm-viewer.mjs" },
+  "files": ["swarm-viewer.mjs", "SKILL.md", "lib", "web", "demo"],
+  "scripts": { "start": "node swarm-viewer.mjs", "test": "node --test test/run.test.mjs" },
+  "engines": { "node": ">=20" }
+}

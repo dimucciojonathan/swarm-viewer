@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm Viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="globe" aria-label="Globe of your Claude Code projects, sessions and subagents. Projects and sessions are also listed under Find."></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<nav id="find">
+  <button id="find-open" aria-expanded="false" aria-controls="find-list">Find</button>
+  <button id="reset">Whole globe</button>
+  <a id="share-link" href="/share">Share a picture</a>
+  <a id="back" href="/" hidden>Back to my globe</a>
+  <ul id="find-list" hidden></ul>
+</nav>
+<section id="live" aria-label="Live activity">
+  <div id="live-head"><i class="dot"></i><b id="live-state">Live</b><button id="replay" hidden>Replay last hour</button></div>
+  <ol id="feed"></ol>
+</section>
+<p id="hint">Drag to spin, scroll to zoom, click anything</p>
+<p id="note" hidden></p>
+
+<aside id="panel" aria-label="Details" hidden tabindex="-1">
+  <button id="panel-close" aria-label="Close">✕</button>
+  <div id="panel-body"></div>
+</aside>
+<noscript><p id="oops">This page needs JavaScript.</p></noscript>
+<script type="module" src="/globe.js"></script>
+</body>
+</html>
