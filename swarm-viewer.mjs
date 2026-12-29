@@ -99,6 +99,7 @@ const server = http.createServer((req, res) => {
       if (url.pathname === '/api/detail') return json(chats.detail(id))
       if (url.pathname === '/api/event') { const text = feed.texts.get(id); return json(text === undefined ? null : { text }) }
     }
+    if (args.anonymous && !DEMO && url.pathname === '/') { res.writeHead(302, { ...HEAD, location: '/share' }); return res.end() }
     const f = FILES[url.pathname]
     f ? send(200, f[1], fs.readFileSync(f[0])) : send(404, 'text/plain', 'Not found')
   } catch (e) {

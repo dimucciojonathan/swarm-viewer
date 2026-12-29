@@ -132,6 +132,7 @@ export async function startLive(api) {
     try { for (const n of (await load('/api/globe')).nodes) { const m = get(n.id); if (m) { if (!api.share) api.rename(m, n.name); Object.assign(m, { working: n.working, at: n.at ?? m.at, step: n.step, steps: n.steps }) } else if (n.kind !== 'helper') api.addNode(n) } } catch {}
   }, 15_000)
 
+  addEventListener('renamed', () => list.replaceChildren(...lines.map(row)))
   markNeeds(feed.waiting)
   fill(feed.events)
   label()

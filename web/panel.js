@@ -105,10 +105,10 @@ function workerBody(n) {
   for (const l of G.links) { if (l.to === n.id) talk.set(l.from, (talk.get(l.from) || 0) + l.count); if (l.from === n.id) talk.set(l.to, (talk.get(l.to) || 0) + l.count) }
   return `<h1>${esc(n.name)}</h1>${state(n)}${n.needs ? '<p class="flag">Waiting for your answer.</p>' : ''}
     <h2>Who started it</h2><p id="by"></p><blockquote id="prompt" class="prompt" hidden></blockquote>${trail(n)}
-    <h2>What it’s doing</h2><dl class="facts">${step ? `<dt>Last step</dt><dd>${esc(step.did)}${step.detail ? `: ${esc(step.detail)}` : ''}</dd>` : ''}${n.steps ? `<dt>Steps</dt><dd>${n.steps.toLocaleString('en-US')} so far, one small dot each</dd>` : ''}${n.started ? `<dt>Started</dt><dd>${when(n.started)}</dd>` : ''}${n.type ? `<dt>Type</dt><dd>${esc(n.type)}</dd>` : ''}<dt id="model-t" hidden>Model</dt><dd id="model" hidden></dd></dl><div id="said"></div>
+    <h2>What it’s doing</h2><dl class="facts">${step ? `<dt>Last step</dt><dd id="step">${esc(step.did)}${step.detail ? `: ${esc(step.detail)}` : ''}</dd>` : ''}${n.steps ? `<dt>Steps</dt><dd>${n.steps.toLocaleString('en-US')} so far, one small dot each</dd>` : ''}${n.started ? `<dt>Started</dt><dd>${when(n.started)}</dd>` : ''}${n.type ? `<dt>Type</dt><dd>${esc(n.type)}</dd>` : ''}<dt id="model-t" hidden>Model</dt><dd id="model" hidden></dd></dl><div id="said"></div>
+    <h2>Instruction ${helper ? 'file' : 'files'}</h2><div id="files"></div>
     ${talk.size ? `<h2>Messages with other sessions, last day</h2>${rows([...talk.keys()].map((id) => G.byId.get(id)).filter(Boolean), (o) => plural(talk.get(o.id), 'message'))}` : ''}
-    ${subs.length ? `<h2>${plural(subs.length, 'subagent')} it started</h2>${rows(subs.slice().reverse().slice(0, 40), what)}` : ''}
-    <h2>Instruction ${helper ? 'file' : 'files'}</h2><div id="files"></div>`
+    ${subs.length ? `<h2>${plural(subs.length, 'subagent')} it started</h2>${rows(subs.slice().reverse().slice(0, 40), what)}` : ''}`
 }
 
 function showFiles(list, empty) {
@@ -129,6 +129,7 @@ async function fill(n) {
   document.getElementById('by').innerHTML = d.by === 'you' ? 'You, with this prompt:' : d.by === 'program' ? 'A program or script using Claude Code, with this prompt:' : p ? `${goBtn(p)} gave it this task:` : 'Another session, with this message:'
   const q = set('prompt', d.prompt)
   if (q && q.scrollHeight > 260) { q.classList.add('long'); q.onclick = () => q.classList.remove('long') }
+  if (d.step) { const e = document.getElementById('step'); if (e) e.textContent = d.step }
   if (d.model) { set('model', d.model); document.getElementById('model-t').hidden = false }
   if (d.said) document.getElementById('said').innerHTML = `<details><summary>${n.kind === 'helper' && d.done ? 'What it reported back' : 'The last thing it said'}</summary><div class="md">${markdown(d.said)}</div></details>`
   showFiles(d.files, n.kind === 'helper' ? (d.type ? `“${d.type}” is built in or comes from a plugin, so there’s no file of yours to show. Its task above is what it was told.` : 'No file of its own. Its task above is what it was told.') : 'No CLAUDE.md found for this session.')

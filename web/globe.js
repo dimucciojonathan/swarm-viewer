@@ -287,7 +287,7 @@ async function start() {
     box.append(n.el)
     n.w = n.el.offsetWidth; n.h = n.el.offsetHeight
   }
-  function rename(n, name) { if (n.name === name) return; n.name = name; if (n.el) { n.el.textContent = name; n.w = n.el.offsetWidth } }
+  function rename(n, name) { if (n.name === name) return; n.name = name; if (n.el) { n.el.textContent = name; n.w = n.el.offsetWidth } dispatchEvent(new Event('renamed')) }
   await document.fonts?.ready
   const byRank = [...nodes].sort((a, b) => RANK[a.kind] - RANK[b.kind])
 

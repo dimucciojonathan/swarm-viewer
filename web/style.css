@@ -129,7 +129,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #by { margin: 0; } #by button { padding: 0; text-decoration: underline; text-decoration-color: #40536a; text-underline-offset: 3px; }
 .prompt { margin: 10px 0 0; font: 400 18px/1.45 var(--serif); color: var(--gold); white-space: pre-wrap; overflow-wrap: anywhere; }
 .prompt.long { max-height: 240px; overflow: hidden; cursor: pointer; mask-image: linear-gradient(#000 70%, transparent); }
-details { border-top: 1px solid var(--line); padding: 10px 0; } summary { cursor: pointer; font-size: 14px; overflow-wrap: anywhere; } summary small { display: block; color: var(--soft); font-size: 13px; } details .md { margin-top: 14px; }
+details { border-top: 1px solid var(--line); padding: 10px 0; } summary { cursor: pointer; font-size: 14px; overflow-wrap: anywhere; } summary small { display: block; color: var(--soft); font-size: 13px; } details .md { margin-top: 14px; max-height: 46vh; overflow-y: auto; }
 #said details { margin-top: 12px; }
 
 /* the share page */
