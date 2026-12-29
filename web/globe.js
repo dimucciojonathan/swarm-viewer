@@ -3,7 +3,7 @@ import { OrbitControls } from './three/OrbitControls.js'
 import * as Panel from './panel.js'
 import { startLive } from './live.js'
 import { startShare } from './share.js'
-import { R, FADE, addSkin } from './skin.js'
+import { R, FADE, addSkin, addGlow } from './skin.js'
 import { V, ring, around, place, layout, seed, inner, MAX_STEPS } from './layout.js'
 
 const SPARE_NODES = 400
@@ -52,7 +52,10 @@ async function start() {
 
   const U = { time: { value: 0 }, px: { value: 1 }, focus: { value: 0 } }
 
+  const small = G.nodes.some((n) => n.steps !== null && n.steps !== undefined)
   addSkin(scene, U)
+  if (small) addGlow(scene, U, nodes.filter((n) => n.kind === 'session').map((n) => ({ dir: n.dir, color: new THREE.Color(colorOf(n)), reach: tiny ? 0.62 : 0.3, power: tiny ? 0.3 : 0.16 })))
+  if (tiny) document.body.classList.add('tiny')
 
   // ---- lines
   const segs = { position: [], color: [], a: [], own: [] }
@@ -144,7 +147,7 @@ async function start() {
   pg.setDrawRange(0, nodes.length)
 
   // ---- steps: on a small globe, one dot for every tool a session has used. New ones appear as they happen.
-  const small = G.nodes.some((n) => n.steps !== null && n.steps !== undefined), SEEDS = small ? 12 * MAX_STEPS : 0
+  const SEEDS = small ? 12 * MAX_STEPS : 0
   let seeds = 0
   const sg = new THREE.BufferGeometry()
   if (small) {
@@ -354,14 +357,14 @@ async function start() {
     return new THREE.Spherical(n.kind === 'project' ? 250 : n.kind === 'helper' ? 190 : 222, Math.min(2.5, s.phi + 0.06), s.theta)
   }
   const panel = $('panel')
-  let hideTimer, sharing = false
+  let hideTimer, sharing = false, whole = false // whole: a panel is open but the camera hasn't moved in
   const side = () => picked || sharing
-  function select(id, event) {
+  function select(id, event, stay) {
     const n = id && G.byId.get(id)
     if (!n?.pos) return close()
     if (sharing) return
     picked?.el?.classList.remove('picked')
-    picked = n
+    picked = n; whole = !!stay
     n.el?.classList.add('picked')
     document.documentElement.style.setProperty('--c', colorOf(n))
     event ? Panel.renderEvent(event) : Panel.render(n)
@@ -378,7 +381,7 @@ async function start() {
     for (let i = 0; i < segs.own.length; i++) { const [a, b] = lineOwners[segs.own[i]]; hiL.array[i] = a === n || b === n ? 1 : 0 }
     hiL.needsUpdate = true
     drawTrail(n)
-    flyTo(viewOf(n))
+    flyTo(stay ? new THREE.Spherical(homeRadius(), HOME.phi, HOME.theta) : viewOf(n))
     toggleFind(false)
     hint()
   }
@@ -487,7 +490,7 @@ async function start() {
     }
     const s = 1 - Math.exp(-dt * 3.4)
     shift += ((side() ? 1 : 0) - shift) * s
-    crown += ((!picked || picked === you || picked.kind === 'lead' ? 1 : 0) - crown) * s
+    crown += ((!picked || whole || picked === you || picked.kind === 'lead' ? 1 : 0) - crown) * s
     U.focus.value += ((picked ? 1 : 0) - U.focus.value) * s
     if (W > 760) camera.setViewOffset(W, H, shift * 235, crown * H * -0.055, W, H)
     else camera.setViewOffset(W, H, 0, shift * H * 0.29, W, H)
@@ -508,6 +511,8 @@ async function start() {
     heat: (n, x) => { if (n?.pos) n.heat = Math.min(1.4, n.heat + x) },
     turnTo: (n) => { if (n?.pos && n !== you && n.kind !== 'lead') follow = { theta: new THREE.Spherical().setFromVector3(n.pos).theta - 0.25, v: follow?.v || 0, until: performance.now() + 14_000 } },
   })
+  // with only a few chats there's room to show what a click does: open the newest one, with the whole globe still in view
+  if (tiny && !SHARE && nodes.length > 1 && W > 1000) setTimeout(() => { if (!picked && !touched && !down) select(nodes.filter((n) => n.kind === 'session').reduce((a, b) => (b.at > a.at ? b : a)).id, null, true) }, 1400)
   if (SHARE && nodes.length > 1) {
     // the exact picture that gets saved: drawn from this page's data, which is already anonymous
     const shoot = (w, h) => {

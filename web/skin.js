@@ -6,6 +6,21 @@ export const R = 100
 // things on the far side fade, so the front reads clearly
 export const FADE = `float facing(vec3 p){ vec3 c = normalize(cameraPosition); float d = dot(normalize(p), c); float h = ${R.toFixed(1)} / length(cameraPosition); return smoothstep(h - .75, h + .02, d); }`
 
+/** On a small globe, a soft light on the surface around each session: { dir, color, reach, power }. Light, not dots, so it can't be taken for activity. */
+export function addGlow(scene, U, lights) {
+  const g = new THREE.SphereGeometry(R * 1.002, 128, 96), pos = g.attributes.position, c = new Float32Array(pos.count * 3), at = new THREE.Vector3()
+  for (let i = 0; i < pos.count; i++) {
+    at.fromBufferAttribute(pos, i).normalize()
+    for (const l of lights) { const w = l.power * Math.exp(-((at.angleTo(l.dir) / l.reach) ** 2)); c[i * 3] += l.color.r * w; c[i * 3 + 1] += l.color.g * w; c[i * 3 + 2] += l.color.b * w }
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3))
+  scene.add(new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 color; varying vec3 c; ${FADE} void main(){ c = color * (.1 + .9 * facing(position)); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
+    fragmentShader: `varying vec3 c; float grain(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5) - .5; } void main(){ gl_FragColor = vec4(c + grain(gl_FragCoord.xy) * .008, 1.); }`,
+  })))
+}
+
 export function addSkin(scene, U) {
   // the globe itself: a faint skin of dots and a soft edge
   {

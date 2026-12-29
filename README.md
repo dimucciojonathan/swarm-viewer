@@ -1,12 +1,14 @@
 # Swarm Viewer
 
-Your Claude Code projects, sessions and subagents on one live globe. Click any of them to see the instructions it follows and who started it.
+See which Claude Code session started which agent, and what each one was told. Your projects, sessions and subagents, live on one globe.
 
-![Three globes of glowing dots, one per group of AI agents, with a note that it is an unofficial reconstruction](media/demo.jpg)
+![A globe of METR's agent swarm report, then Swarm Viewer with made-up test chats. A click on one subagent shows who started it and what it was told.](media/clip.gif)
 
-*This is the built-in demo (`--demo`), not a real user's globe. It's an unofficial reconstruction from [METR's public report](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/): the incidents and numbers are real, the layout and connections are illustrated. Not affiliated with METR or Anthropic. Your own globe shows your own projects.*
+*First, the built-in demo (`--demo`): an unofficial reconstruction from [METR's public report](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/). The incidents and numbers are real, the layout and connections are illustrated. Then the viewer itself with made-up test chats, slowed and simplified for the clip. Yours shows your own projects. Not affiliated with METR or Anthropic.*
 
 ## Run it
+
+Runs only on your computer and sends nothing.
 
 ```
 npx github:dimucciojonathan/swarm-viewer
@@ -20,7 +22,7 @@ It opens in your browser. There's nothing to set up, and nothing else gets insta
 git clone https://github.com/dimucciojonathan/swarm-viewer ~/.claude/skills/swarm-viewer
 ```
 
-To try it without opening any of your chats, add `--demo` to the first command.
+To try it without opening any of your chats, add `--demo` to the first command ([picture](media/demo.jpg)).
 
 ## What you see
 
@@ -28,7 +30,7 @@ To try it without opening any of your chats, add `--demo` to the first command.
 - **It's live.** Prompts, answers, new subagents and finished ones move across the globe as they happen. When things are quiet it replays the last hour, clearly labelled.
 - **Click anything** for the prompt that started it, who sent it (you, a script or another agent), its last step, and its CLAUDE.md or agent file.
 - **Sessions waiting for you** pulse when Claude has asked a question or wants a plan approved.
-- **New to Claude Code?** With 12 sessions or fewer, every step Claude took is drawn as its own small dot.
+- **New to Claude Code?** With 12 sessions or fewer, every step Claude took is drawn as its own small dot. With 3 or fewer, the newest one opens by itself.
 
 ## Share a picture
 

@@ -34,7 +34,7 @@ export function startShare({ projects, count, rename, shoot }) {
     const font = (n, i) => (n.kind === 'you' ? `500 ${30 * u}px ui-serif, Georgia, serif` : `600 ${Math.max(16, (projects.length > 25 ? 19 : 25) - i * 0.12) * u}px ui-sans-serif, system-ui, sans-serif`)
     const write = (t, x, y, color) => { ctx.lineWidth = 7 * u; ctx.strokeStyle = '#0a0f16dd'; ctx.strokeText(t, x, y); ctx.fillStyle = color; ctx.fillText(t, x, y) }
     const corner = 26 * u, foot = h - 34 * u
-    used.push([0, h - 62 * u, w, h])
+    used.push([0, h - 62 * u, w, h], [w - 470 * u, h - 92 * u, w, h])
     spots.forEach(({ n, color, x, y, front }, i) => {
       if (!front) return
       ctx.font = font(n, i)
@@ -46,8 +46,9 @@ export function startShare({ projects, count, rename, shoot }) {
         return
       }
     })
-    ctx.font = `600 ${22 * u}px ui-sans-serif, system-ui, sans-serif`
-    write('Swarm Viewer', w - corner - ctx.measureText('Swarm Viewer').width, foot, '#e6ebf1')
+    const right = (t, y, font, color) => { ctx.font = font; write(t, w - corner - ctx.measureText(t).width, y, color) }
+    right('Swarm Viewer for Claude Code agents', foot - 30 * u, `600 ${22 * u}px ui-sans-serif, system-ui, sans-serif`, '#e6ebf1')
+    right('github.com/dimucciojonathan/swarm-viewer', foot, `400 ${20 * u}px ui-sans-serif, system-ui, sans-serif`, '#9aa8b8')
     ctx.font = `400 ${22 * u}px ui-sans-serif, system-ui, sans-serif`
     if (totals) write(`${plural(count.swarm, 'swarm')}, ${plural(count.session, 'session')}, ${plural(count.subagent, 'subagent')}`, corner, foot, '#9aa8b8')
     const blob = await bare(await new Promise((ok) => out.toBlob(ok, 'image/png')))

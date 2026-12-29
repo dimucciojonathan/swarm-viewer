@@ -28,6 +28,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 .lb.on { opacity: 1; }
 .lb.picked { color: #fff; font-weight: 600; }
 
+/* one to three sessions: room for bigger names */
+.tiny .lb.session { font-size: 16px; color: #fff; } .tiny .lb.project { font-size: 17px; } .tiny .lb.helper { font-size: 14px; }
+
 /* top left */
 #find { position: fixed; left: 20px; top: 20px; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; width: min(400px, calc(100vw - 28px)); pointer-events: none; }
 #find > * { pointer-events: auto; }

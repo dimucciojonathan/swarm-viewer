@@ -1,5 +1,5 @@
 // Writes made-up Claude Code chat files for the tests. Nothing here is anyone's real chat.
-//   node test/make-chats.mjs <new empty folder> <empty|tiny|one|two|five|large|secrets>
+//   node test/make-chats.mjs <new empty folder> <empty|tiny|tiny-two|one|two|five|busy|large|secrets>
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -56,6 +56,7 @@ export function make(claude, scene, home) {
   fs.mkdirSync(path.join(claude, 'projects'), { recursive: true })
   const s = maker(claude, home)
   if (scene === 'tiny') s({ folder: 'code/hello', title: 'Say hello', ago: MIN, turns: [['Say hello', 'Hello!']] })
+  if (scene === 'tiny-two') { s({ folder: 'code/hello', title: 'Say hello', ago: MIN, turns: [['Say hello', 'Hello!']] }); s({ folder: 'code/todo-list', title: 'Rename a button', ago: 50 * MIN, steps: 3, turns: [['Rename the Add button to New task', 'Renamed.']] }) }
   if (scene === 'one') s({ folder: 'code/recipe-box', title: 'Add a search box to the recipe list', ago: 3 * MIN, steps: 24, turns: [['Add a search box to the recipe list', 'Added it above the list.'], ['Make it ignore accents', 'Done, “creme” now finds “crème”.']] })
   if (scene === 'two') { s({ folder: 'code/recipe-box', title: 'Add a search box to the recipe list', ago: 3 * MIN, steps: 31, turns: [['Add a search box to the recipe list', 'Added it above the list.']] }); s({ folder: 'code/garden-log', title: 'Fix the watering reminder time zone', ago: 5 * HOUR, steps: 64, turns: [['The watering reminder fires an hour early', 'It ignored summer time. Fixed.']] }) }
   if (scene === 'five') {
@@ -70,6 +71,16 @@ export function make(claude, scene, home) {
     s({ folder: 'code/dotfiles', title: 'Tidy the shell startup file', ago: 8 * DAY, steps: 16, turns: say })
     s({ folder: 'code/chess-notes', title: 'Parse games from a PDF', ago: 2 * DAY, steps: 70, turns: say, subs: [sub('List PDF parsers'), sub('Try three sample games')] })
     s({ folder: 'code/chess-notes', title: 'Show the board next to each move', ago: 5 * DAY, steps: 41, turns: say })
+  }
+  if (scene === 'busy') { // a full globe for the clip
+    const work = {
+      'recipe-box': ['Add a search box', 'Import recipes from a photo', 'Speed up the first load', 'Plan meals for a week', 'Print a shopping list'], 'garden-log': ['Fix the watering reminder', 'Chart rainfall by month', 'Name plants from a photo', 'Tidy the seed list'],
+      'bike-routes': ['Draw hills on the map', 'Export a route as GPX', 'Avoid busy roads', 'Save favorite rides'], 'chess-notes': ['Parse games from a PDF', 'Show the board beside each move', 'Explain the opening'], 'weather-wall': ['Redesign the week view', 'Cache the forecast', 'Add a storm warning', 'Test on a tablet'],
+      'pixel-editor': ['Add undo to every tool', 'Draw perfect circles', 'Export as a sprite sheet', 'Fix the color picker'], 'book-club': ['Vote on the next book', 'Send a meeting reminder', 'Import a reading list'], 'word-cards': ['Space out the reviews', 'Record a pronunciation', 'Make a daily streak'], 'star-map': ['Load 9,000 stars fast', 'Point north with the compass', 'Label the planets'], 'dotfiles': ['Tidy the shell startup'],
+    }
+    const jobs = ['Find where it happens', 'Read the tests', 'Compare three options', 'Check the edge cases', 'Review the change', 'Write a failing test', 'Look for slow parts', 'Check it on a phone', 'Read the docs', 'List what could break'], types = ['Explore', 'general-purpose', 'code-reviewer']
+    let k = 0
+    for (const [p, titles] of Object.entries(work)) for (const [i, title] of titles.entries()) { k++; s({ folder: 'code/' + p, title, ago: k % 5 === 0 ? 2 * MIN : (3 + k * 5) * HOUR, open: k % 5 === 0, steps: 6, turns: [[title, 'Done, and the tests pass.']], subs: Array.from({ length: i === 0 ? 7 : 1 + (k * 7) % 6 }, (_, j) => sub(jobs[(k + j * 3) % 10], types[(k + j) % 3], k % 5 === 0 && j < 2 ? 100_000 : undefined)) }) }
   }
   if (scene === 'large') {
     const pad = 'All tests pass. '.repeat(40)
