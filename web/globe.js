@@ -30,7 +30,11 @@ async function start() {
 
   const you = G.byId.get('you')
   const { projects, helpers: helpersBy, scale, tiny, middle } = layout(G, G.byId)
-  const paint = (p, i) => { p.color = COLORS[i % COLORS.length] }
+  // with more projects than colors, a color is reused as far away from its first owner as possible
+  const paint = (p, i) => {
+    const near = (c) => Math.min(9, ...projects.slice(0, i).filter((q) => q.color === c && q.dir && p.dir).map((q) => q.dir.angleTo(p.dir)))
+    p.color = i < COLORS.length ? COLORS[i] : COLORS.reduce((a, b) => (near(b) > near(a) ? b : a))
+  }
   projects.forEach(paint)
   const colorOf = (n) => (n.kind === 'you' ? GOLD : n.kind === 'lead' ? WHITE : n.kind === 'project' ? n.color : n.kind === 'session' ? G.byId.get(n.project)?.color || WHITE : (() => { const s = G.byId.get(n.session); return s ? G.byId.get(s.project)?.color || WHITE : WHITE })())
   const nodes = G.nodes.filter((n) => n.pos)
@@ -331,6 +335,7 @@ async function start() {
           const [x, yy] = spots[k]
           n.spot = n.spot ? (k === 0 ? n.spot : k - 1) : k
           used.push([x - 5, yy - 2, x + n.w + 5, yy + n.h + 2])
+          n.lx = x; n.ly = yy
           n.el.style.transform = `translate(${x.toFixed(1)}px,${yy.toFixed(1)}px)`
         }
       }
@@ -405,14 +410,16 @@ async function start() {
   let down = null
   const now = () => performance.now()
   function hitTest(e) {
+    // a name is drawn on top of the dots, so a click on it opens that one
+    const named = nodes.find((n) => n.shown && e.clientX > n.lx && e.clientX < n.lx + n.w && e.clientY > n.ly && e.clientY < n.ly + n.h)
+    if (named) return named
     let best = null, score = 1
     for (const n of nodes) {
       if (!n.front) continue
       const r = Math.max(n.pr + 4, n.kind === 'helper' ? 6 : 13), s = Math.hypot(n.sx - e.clientX, n.sy - e.clientY) / r
       if (s < score) { score = s; best = n }
     }
-    // names can be clicked too
-    return best || nodes.find((n) => { if (!n.shown) return false; const b = n.el.getBoundingClientRect(); return e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom }) || null
+    return best
   }
   // his hand always wins: a drag, scroll or pinch ends a flight, and a pinch never zooms the page itself
   const takeOver = () => { if (fly) { fly = null; controls.enabled = true } }

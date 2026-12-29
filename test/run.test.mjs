@@ -95,9 +95,9 @@ test('masking leaves ordinary text alone', () => {
   assert.equal(m('SECRET_KEY="two words"'), 'SECRET_KEY=[hidden]')
 })
 test('hidden projects are gone, by name, by path and from the config file', async () => {
-  for (const hide of ['recipe-box', '~/none', '/home/zquack/code/recipe-box/']) {
+  for (const hide of ['api-server', '~/none', '/home/zquack/code/api-server/']) {
     const g = await (await serve(folder('five'), '--hide', hide)).get('/api/globe'), s = JSON.stringify(g)
-    assert.equal(s.includes('recipe'), hide === '~/none', hide)
+    assert.equal(s.includes('api-server'), hide === '~/none', hide)
   }
   const dir = folder('five')
   fs.writeFileSync(path.join(dir, 'swarm-viewer.json'), JSON.stringify({ hide: ['/home/zquack/code'] }))

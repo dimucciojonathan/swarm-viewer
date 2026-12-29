@@ -2,9 +2,9 @@
 
 See which Claude Code session started which agent, and what each one was told. Your projects, sessions and subagents, live on one globe.
 
-![A globe of METR's agent swarm report, then Swarm Viewer with made-up test chats. A click on one subagent shows who started it and what it was told.](media/clip.gif)
+https://github.com/user-attachments/assets/eb151672-368a-4f79-b093-d6ca51493fba
 
-*First, the built-in demo (`--demo`): an unofficial reconstruction from [METR's public report](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/). The incidents and numbers are real, the layout and connections are illustrated. Then the viewer itself with made-up test chats, slowed and simplified for the clip. Yours shows your own projects. Not affiliated with METR or Anthropic.*
+*The video, 20 seconds, no sound. First, the built-in demo (`--demo`): an unofficial reconstruction from [METR's public report](https://metr.org/blog/2026-12-22-anthropic-alignment-assessment/). The incidents and numbers are real, the layout and connections are illustrated. Then the viewer itself with example chats, slowed and simplified for the clip. Yours shows your own projects. Not affiliated with METR or Anthropic.*
 
 ## Run it
 

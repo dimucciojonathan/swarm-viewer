@@ -55,32 +55,41 @@ const sub = (name, type = 'Explore', ago) => ({ name, type, brief: `${name}. Rep
 export function make(claude, scene, home) {
   fs.mkdirSync(path.join(claude, 'projects'), { recursive: true })
   const s = maker(claude, home)
-  if (scene === 'tiny') s({ folder: 'code/hello', title: 'Say hello', ago: MIN, turns: [['Say hello', 'Hello!']] })
-  if (scene === 'tiny-two') { s({ folder: 'code/hello', title: 'Say hello', ago: MIN, turns: [['Say hello', 'Hello!']] }); s({ folder: 'code/todo-list', title: 'Rename a button', ago: 50 * MIN, steps: 3, turns: [['Rename the Add button to New task', 'Renamed.']] }) }
-  if (scene === 'one') s({ folder: 'code/recipe-box', title: 'Add a search box to the recipe list', ago: 3 * MIN, steps: 24, turns: [['Add a search box to the recipe list', 'Added it above the list.'], ['Make it ignore accents', 'Done, “creme” now finds “crème”.']] })
-  if (scene === 'two') { s({ folder: 'code/recipe-box', title: 'Add a search box to the recipe list', ago: 3 * MIN, steps: 31, turns: [['Add a search box to the recipe list', 'Added it above the list.']] }); s({ folder: 'code/garden-log', title: 'Fix the watering reminder time zone', ago: 5 * HOUR, steps: 64, turns: [['The watering reminder fires an hour early', 'It ignored summer time. Fixed.']] }) }
+  if (scene === 'tiny') s({ folder: 'code/web-app', title: 'Say hello', ago: MIN, turns: [['Say hello', 'Hello!']] })
+  if (scene === 'tiny-two') { s({ folder: 'code/web-app', title: 'Say hello', ago: MIN, turns: [['Say hello', 'Hello!']] }); s({ folder: 'code/docs-site', title: 'Fix a broken link', ago: 50 * MIN, steps: 3, turns: [['Fix the broken link on the install page', 'Fixed.']] }) }
+  if (scene === 'one') s({ folder: 'code/web-app', title: 'Fix the flaky checkout test', ago: 3 * MIN, steps: 24, turns: [['The checkout test fails about one run in five. Find out why and fix it', 'It clicked Pay before the total had loaded. It waits for the total now.'], ['Run it 50 times to be sure', '50 of 50 passed.']] })
+  if (scene === 'two') { s({ folder: 'code/web-app', title: 'Fix the flaky checkout test', ago: 3 * MIN, steps: 31, turns: [['The checkout test fails about one run in five. Find out why and fix it', 'It clicked Pay before the total had loaded. It waits for the total now.']] }); s({ folder: 'code/api-server', title: 'Migrate users to the new schema', ago: 5 * HOUR, steps: 64, turns: [['Write the migration that moves users to the new schema, with a way back', 'Written, with a rollback. Both ran cleanly on the test copy.']] }) }
   if (scene === 'five') {
-    const say = [['Why does this fail on Mondays?', 'The week starts on Sunday in one place and Monday in another. Fixed.']]
-    s({ folder: 'code/recipe-box', title: 'Add a search box to the recipe list', ago: 2 * MIN, open: true, steps: 38, turns: [['Add a search box to the recipe list', 'Added.'], ['Now add filters', '']], subs: [sub('Find every list view'), { ...sub('Check the search is accessible', 'general-purpose', 60_000), done: false }] })
-    s({ folder: 'code/recipe-box', title: 'Import recipes from a photo', ago: 26 * HOUR, steps: 120, turns: say, subs: [sub('Compare text recognition libraries'), sub('Read the image upload code'), sub('Write test photos list', 'general-purpose')] })
-    s({ folder: 'code/recipe-box', title: 'Speed up the first load', ago: 4 * DAY, steps: 55, turns: say, subs: [sub('Measure bundle size')] })
-    s({ folder: 'code/garden-log', title: 'Fix the watering reminder time zone', ago: 40 * MIN, steps: 84, turns: say, subs: [sub('Find where dates are parsed', 'Explore', 42 * MIN), sub('Review the fix', 'code-reviewer', 41 * MIN)] })
-    s({ folder: 'code/garden-log', title: 'Chart rainfall by month', ago: 3 * DAY, steps: 30, turns: say })
-    s({ folder: 'code/bike-routes', title: 'Draw hills on the route map', ago: 9 * HOUR, steps: 95, turns: say, subs: [sub('Find free elevation data'), sub('Check the map licence'), sub('Compare line smoothing methods')] })
-    s({ folder: 'code/bike-routes', title: 'Export a route as GPX', ago: 6 * DAY, steps: 22, turns: say })
-    s({ folder: 'code/dotfiles', title: 'Tidy the shell startup file', ago: 8 * DAY, steps: 16, turns: say })
-    s({ folder: 'code/chess-notes', title: 'Parse games from a PDF', ago: 2 * DAY, steps: 70, turns: say, subs: [sub('List PDF parsers'), sub('Try three sample games')] })
-    s({ folder: 'code/chess-notes', title: 'Show the board next to each move', ago: 5 * DAY, steps: 41, turns: say })
+    const say = [['Why does this only fail in CI?', 'CI runs in UTC and the test assumed local time. Fixed.']]
+    s({ folder: 'code/api-server', title: 'Speed up the orders endpoint', ago: 2 * MIN, open: true, steps: 38, turns: [['GET /orders takes 4 seconds. Get it under 300 ms', 'The slow part is one query.'], ['Add the index and measure again', '']], subs: [sub('Find the slow query'), { ...sub('Review the index change', 'code-reviewer', 60_000), done: false }] })
+    s({ folder: 'code/api-server', title: 'Migrate users to the new schema', ago: 26 * HOUR, steps: 120, turns: say, subs: [sub('List every query on users'), sub('Write the rollback'), sub('Test the migration on a copy', 'general-purpose')] })
+    s({ folder: 'code/api-server', title: 'Rate limit the login route', ago: 4 * DAY, steps: 55, turns: say, subs: [sub('Compare rate limit libraries')] })
+    s({ folder: 'code/web-app', title: 'Fix the flaky checkout test', ago: 40 * MIN, steps: 84, turns: say, subs: [sub('Run the test 50 times', 'general-purpose', 42 * MIN), sub('Review the fix', 'code-reviewer', 41 * MIN)] })
+    s({ folder: 'code/web-app', title: 'Upgrade to the new router', ago: 3 * DAY, steps: 30, turns: say })
+    s({ folder: 'code/mobile-app', title: 'Fix the crash on cold start', ago: 9 * HOUR, steps: 95, turns: say, subs: [sub('Read the crash reports'), sub('Find what runs before login'), sub('Write a failing test')] })
+    s({ folder: 'code/mobile-app', title: 'Add push notifications', ago: 6 * DAY, steps: 22, turns: say })
+    s({ folder: 'code/docs-site', title: 'Update the API reference', ago: 8 * DAY, steps: 16, turns: say })
+    s({ folder: 'code/infra', title: 'Cut the build time in half', ago: 2 * DAY, steps: 70, turns: say, subs: [sub('Time every build step'), sub('Check the cache settings')] })
+    s({ folder: 'code/infra', title: 'Alert when the queue backs up', ago: 5 * DAY, steps: 41, turns: say })
   }
   if (scene === 'busy') { // a full globe for the clip
     const work = {
-      'recipe-box': ['Add a search box', 'Import recipes from a photo', 'Speed up the first load', 'Plan meals for a week', 'Print a shopping list'], 'garden-log': ['Fix the watering reminder', 'Chart rainfall by month', 'Name plants from a photo', 'Tidy the seed list'],
-      'bike-routes': ['Draw hills on the map', 'Export a route as GPX', 'Avoid busy roads', 'Save favorite rides'], 'chess-notes': ['Parse games from a PDF', 'Show the board beside each move', 'Explain the opening'], 'weather-wall': ['Redesign the week view', 'Cache the forecast', 'Add a storm warning', 'Test on a tablet'],
-      'pixel-editor': ['Add undo to every tool', 'Draw perfect circles', 'Export as a sprite sheet', 'Fix the color picker'], 'book-club': ['Vote on the next book', 'Send a meeting reminder', 'Import a reading list'], 'word-cards': ['Space out the reviews', 'Record a pronunciation', 'Make a daily streak'], 'star-map': ['Load 9,000 stars fast', 'Point north with the compass', 'Label the planets'], 'dotfiles': ['Tidy the shell startup'],
+      'api-server': ['Review the auth pull request', 'Migrate users to the new schema', 'Speed up /orders', 'Rate limit the login route', 'Add cursor pagination', 'Return clearer errors', 'Drop the old v1 routes', 'Validate webhook signatures'],
+      'web-app': ['Fix the flaky checkout test', 'Upgrade to the new router', 'Trim the main bundle', 'Add keyboard support to menus', 'Fix the layout shift on load', 'Move forms to the new validator', 'Cache the product list'],
+      'mobile-app': ['Fix the crash on cold start', 'Add push notifications', 'Sync drafts offline', 'Update the release build', 'Support larger text sizes', 'Shrink the app download'],
+      infra: ['Cut the build time in half', 'Alert when the queue backs up', 'Rotate the staging certificates', 'Move cron jobs to the scheduler', 'Pin the base images', 'Test the database restore'],
+      'data-pipeline': ['Backfill the events table', 'Find the duplicate rows', 'Retry failed imports', 'Document the schema', 'Split the nightly job', 'Check for late data'],
+      'billing-service': ['Handle failed renewals', 'Round tax the same way everywhere', 'Replay missed webhooks', 'Test plan downgrades', 'Export invoices as CSV', 'Log every price change'],
+      'auth-service': ['Add passkey sign-in', 'Expire old sessions', 'Fix the redirect loop', 'Audit the permission checks', 'Shorten token lifetimes', 'Write tests for sign-out'],
+      'search-service': ['Reindex without downtime', 'Tune typo matching', 'Log slow searches', 'Add filters by date', 'Compare ranking changes', 'Cut memory use'],
+      'design-system': ['Fix focus rings in dark mode', 'Convert icons to components', 'Document the date picker', 'Check color contrast', 'Remove unused styles', 'Add a table component'],
+      'docs-site': ['Update the API reference', 'Check every code sample', 'Write the upgrade guide', 'Fix broken links', 'Add a quickstart', 'Speed up the docs build'],
+      'admin-panel': ['Add bulk edit', 'Show the audit log', 'Fix the slow users table', 'Limit exports by role', 'Add saved filters', 'Clean up old feature flags'],
+      'cli-tools': ['Add shell completion', 'Print errors as JSON', 'Support config files', 'Speed up startup', 'Test on older versions', 'Add a dry run'],
     }
-    const jobs = ['Find where it happens', 'Read the tests', 'Compare three options', 'Check the edge cases', 'Review the change', 'Write a failing test', 'Look for slow parts', 'Check it on a phone', 'Read the docs', 'List what could break'], types = ['Explore', 'general-purpose', 'code-reviewer']
+    const jobs = ['Find every caller', 'Read the failing tests', 'Compare three libraries', 'Check the edge cases', 'Review the diff', 'Write a failing test', 'Profile the slow path', 'Trace the error in the logs', 'Read the migration docs', 'List what could break'], types = ['Explore', 'general-purpose', 'code-reviewer']
     let k = 0
-    for (const [p, titles] of Object.entries(work)) for (const [i, title] of titles.entries()) { k++; s({ folder: 'code/' + p, title, ago: k % 5 === 0 ? 2 * MIN : (3 + k * 5) * HOUR, open: k % 5 === 0, steps: 6, turns: [[title, 'Done, and the tests pass.']], subs: Array.from({ length: i === 0 ? 7 : 1 + (k * 7) % 6 }, (_, j) => sub(jobs[(k + j * 3) % 10], types[(k + j) % 3], k % 5 === 0 && j < 2 ? 100_000 : undefined)) }) }
+    for (const [p, titles] of Object.entries(work)) for (const [i, title] of titles.entries()) { k++; const on = k % 3 === 0; s({ folder: 'code/' + p, title, ago: on ? 2 * MIN : (3 + k * 5) * HOUR, open: on, steps: 6, turns: [[title, 'Done, and the tests pass.']], subs: Array.from({ length: i === 0 ? 20 : 7 + (k * 7) % 11 }, (_, j) => sub(jobs[(k + j * 3) % 10], types[(k + j) % 3], on && j < 2 ? 100_000 : undefined)) }) }
   }
   if (scene === 'large') {
     const pad = 'All tests pass. '.repeat(40)

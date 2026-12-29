@@ -60,11 +60,12 @@ export function layout(G, byId) {
   // one scale for the whole globe: a few projects spread out, a crowd shrinks to fit
   const sum = clusters.reduce((s, c) => s + c.e * c.e, 0) || 1, widest = Math.max(0.01, ...clusters.map((c) => c.e))
   const tiny = clusters.reduce((n, c) => n + c.items.length, 0) <= 3
-  let s = Math.min(tiny ? 5.2 / Math.sqrt(clusters.length) : 3.4, Math.sqrt(1.75 / sum), 1.15 / widest)
+  let s = Math.min(tiny ? 5.2 / Math.sqrt(clusters.length) : 3.4, Math.sqrt((clusters.length > 6 ? 2.7 : 1.75) / sum), 1.15 / widest)
   const seats = clusters.map((_, i) => { const n = clusters.length
     if (n <= 6) { const side = Math.ceil(i / 2) * (i % 2 ? 1 : -1), lat = [0.42, 0.62, 0.62, 0.1, 0.1, -0.2][i], lon = side * (n < 4 ? 0.75 : 0.95) + 0.6; return V(Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat)) } // a few projects stay on the side facing you
-    const y = n === 1 ? 0.12 : 0.62 - 1.3 * ((i * 0.618 + 0.5) % 1), r = Math.sqrt(1 - y * y), a = i * TURN + 0.6; return V(Math.sin(a) * r, y, Math.cos(a) * r) })
-  for (let round = 0; round < 14; round++) {
+    if (!i) return V(Math.sin(0.6) * 0.95, 0.31, Math.cos(0.6) * 0.95) // the biggest one, front and center
+    const y = 0.62 - 1.3 * ((i * 0.618 + 0.5) % 1), r = Math.sqrt(1 - y * y), a = i * TURN + 0.6; return V(Math.sin(a) * r, y, Math.cos(a) * r) })
+  for (let round = 0; round < 24; round++) {
     let worst = 0
     for (let k = 0; k < 160; k++) {
       worst = 0
@@ -73,7 +74,8 @@ export function layout(G, byId) {
         if (gap >= need) continue
         worst = Math.max(worst, need - gap)
         const push = seats[i].clone().sub(seats[j]).normalize().multiplyScalar((need - gap) * 0.32)
-        seats[i].add(push).normalize(); seats[j].sub(push).normalize()
+        const hold = !j && seats.length > 6 // the biggest project stays put and the others make room
+        seats[i].add(hold ? push.multiplyScalar(2) : push).normalize(); if (!hold) seats[j].sub(push).normalize()
       }
       for (const [i, d] of seats.entries()) { // keep the top clear for you, and big clusters off the poles
         const lat = Math.asin(d.y), top = Math.max(0.1, 1.28 - clusters[i].e * s), low = -Math.max(0.15, 1.2 - clusters[i].e * s), to = Math.min(top, Math.max(low, lat))
@@ -81,7 +83,7 @@ export function layout(G, byId) {
       }
     }
     if (worst < 0.02) break
-    s *= 0.93
+    s *= 0.96
   }
   const pole = V(0, 1, 0)
   place(byId.get('you'), pole, R * (leads.length ? 1.4 : 1.24))
